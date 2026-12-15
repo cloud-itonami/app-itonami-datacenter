@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-datacenter
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.datacentermurakumoplanner.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-datacenter")
+  (:iri-base "https://itonami.cloud/ns/datacenter-murakumo-planner#")
+
+  (class :datacenter-murakumo-planner/Facility
+    (:extends [:kotoba/Resource])
+    (:implements [:datacenter-murakumo-planner/DomainGovernedArtifact])
+    (:primary-key :datacenter-murakumo-planner/facilityId)
+    (:required [:datacenter-murakumo-planner/facilityId :datacenter-murakumo-planner/facilityName :datacenter-murakumo-planner/regionCode :datacenter-murakumo-planner/totalRackCapacity :datacenter-murakumo-planner/totalPowerKw :datacenter-murakumo-planner/coolingCapacityKw :datacenter-murakumo-planner/isActive])
+    (:invariant "forall cell in OperationCell: cell.status == 'ready' implies forall gate in cell.requiredGates: gate.lastAttestedAt is not null and gate.las")
+    (:meaning "Enforces that all seven mandatory gates must be simultaneously attested before any operation cell can transition to ready state."))
+
+  (class :datacenter-murakumo-planner/OperationCell
+    (:extends [:kotoba/Resource])
+    (:implements [:datacenter-murakumo-planner/DomainGovernedArtifact])
+    (:primary-key :datacenter-murakumo-planner/cellId)
+    (:required [:datacenter-murakumo-planner/cellId :datacenter-murakumo-planner/cellType :datacenter-murakumo-planner/plannedStart :datacenter-murakumo-planner/plannedEnd :datacenter-murakumo-planner/status :datacenter-murakumo-planner/missingGateCount :datacenter-murakumo-planner/effectCount :datacenter-murakumo-planner/facilityId])
+    (:invariant "forall r1, r2 in CapacityReservation where r1.facility == r2.facility: intervals(r1.reservationStart, r1.reservationEnd) intersect intervals")
+    (:meaning "Prevents double-booking of facility resources across overlapping reservation windows."))
+
+  (class :datacenter-murakumo-planner/AttestationGate
+    (:extends [:kotoba/Resource])
+    (:implements [:datacenter-murakumo-planner/DomainGovernedArtifact])
+    (:primary-key :datacenter-murakumo-planner/gateId)
+    (:required [:datacenter-murakumo-planner/gateId :datacenter-murakumo-planner/gateName :datacenter-murakumo-planner/gateDescription :datacenter-murakumo-planner/isMandatory :datacenter-murakumo-planner/lastAttestedAt :datacenter-murakumo-planner/attestationExpiryDays :datacenter-murakumo-planner/cellId])
+    (:invariant "forall a in AccessAttestation: a.piiHandlingRequired == true implies exists e in MurakumoEffect where e.effectType == 'pii-disposal' and e.o")
+    (:meaning "Ensures that any access attestation requiring PII handling triggers a mandatory disposal effect upon access completion."))
+
+  (class :datacenter-murakumo-planner/CapacityReservation
+    (:extends [:kotoba/Resource])
+    (:implements [:datacenter-murakumo-planner/DomainGovernedArtifact])
+    (:primary-key :datacenter-murakumo-planner/reservationId)
+    (:required [:datacenter-murakumo-planner/reservationId :datacenter-murakumo-planner/rackCount :datacenter-murakumo-planner/powerKw :datacenter-murakumo-planner/coolingKw :datacenter-murakumo-planner/reservationStart :datacenter-murakumo-planner/reservationEnd :datacenter-murakumo-planner/isConfirmed :datacenter-murakumo-planner/cellId])
+    (:invariant "forall e in MurakumoEffect: e.effectType in ['state-transition', 'resource-release', 'notification', 'audit-log'] implies e.originatingCells")
+    (:meaning "Guarantees that no operation cell may declare effects that route through non-Murakumo inference paths."))
+
+  (class :datacenter-murakumo-planner/AccessAttestation
+    (:extends [:kotoba/Resource])
+    (:implements [:datacenter-murakumo-planner/DomainGovernedArtifact])
+    (:primary-key :datacenter-murakumo-planner/attestationId)
+    (:required [:datacenter-murakumo-planner/attestationId :datacenter-murakumo-planner/personnelId :datacenter-murakumo-planner/accessPurpose :datacenter-murakumo-planner/piiHandlingRequired :datacenter-murakumo-planner/approvedAt :datacenter-murakumo-planner/expiresAt :datacenter-murakumo-planner/facilityId])
+    (:invariant "forall a in AccessAttestation: a.approvedAt is immutable after creation; forall g in AttestationGate: g.lastAttestedAt may only advance forw")
+    (:meaning "Ensures that gate attestation records are append-only and cannot be retroactively modified or deleted."))
+
+  (class :datacenter-murakumo-planner/MurakumoEffect
+    (:extends [:kotoba/Resource])
+    (:implements [:datacenter-murakumo-planner/DomainGovernedArtifact])
+    (:primary-key :datacenter-murakumo-planner/effectId)
+    (:required [:datacenter-murakumo-planner/effectId :datacenter-murakumo-planner/effectType :datacenter-murakumo-planner/effectDescription :datacenter-murakumo-planner/isReversible :datacenter-murakumo-planner/executionOrder :datacenter-murakumo-planner/cellId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A declared effect that would be executed if an operation cell reaches ready state."))
+
+  (relation :datacenter-murakumo-planner/facilityContainsCell
+    (:from :datacenter-murakumo-planner/Facility)
+    (:to :datacenter-murakumo-planner/OperationCell)
+    (:foreign-key :datacenter-murakumo-planner/facilityId))
+
+  (relation :datacenter-murakumo-planner/cellRequiresGate
+    (:from :datacenter-murakumo-planner/OperationCell)
+    (:to :datacenter-murakumo-planner/AttestationGate)
+    (:foreign-key :datacenter-murakumo-planner/cellId))
+
+  (relation :datacenter-murakumo-planner/cellReservesCapacity
+    (:from :datacenter-murakumo-planner/OperationCell)
+    (:to :datacenter-murakumo-planner/CapacityReservation)
+    (:foreign-key :datacenter-murakumo-planner/cellId))
+
+  (relation :datacenter-murakumo-planner/facilityHostsAccessAttestation
+    (:from :datacenter-murakumo-planner/Facility)
+    (:to :datacenter-murakumo-planner/AccessAttestation)
+    (:foreign-key :datacenter-murakumo-planner/facilityId))
+
+  (relation :datacenter-murakumo-planner/cellProducesEffect
+    (:from :datacenter-murakumo-planner/OperationCell)
+    (:to :datacenter-murakumo-planner/MurakumoEffect)
+    (:foreign-key :datacenter-murakumo-planner/cellId))
+
+  (action :datacenter-murakumo-planner/evaluate-cell-readiness
+    (:target :datacenter-murakumo-planner/OperationCell)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-evaluates all required attestation gates for an operation cell and updates its status to blocked or ready based on current gate attestations."))
+
+  (action :datacenter-murakumo-planner/record-gate-attestation
+    (:target :datacenter-murakumo-planner/AttestationGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a successful attestation for a gate, updating the lastAttestedAt timestamp and resetting expiry."))
+
+  (action :datacenter-murakumo-planner/reserve-facility-capacity
+    (:target :datacenter-murakumo-planner/CapacityReservation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new capacity reservation within a facility for a planned operation, validating against current available resources."))
+
+  (action :datacenter-murakumo-planner/approve-access-attestation
+    (:target :datacenter-murakumo-planner/AccessAttestation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a pending physical access request, setting the approvedAt timestamp and computing expiry."))
+
+  (action :datacenter-murakumo-planner/expire-stale-attestations
+    (:target :datacenter-murakumo-planner/AttestationGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Identifies and marks gates whose attestation has exceeded the configured expiry window, blocking dependent cells."))
+
+)
