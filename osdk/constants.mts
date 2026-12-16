@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-datacenter" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-datacenter-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.datacentermurakumoplanner" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiDatacenter" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Murakumo Datacenter Operations Planner" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for facility-scoped datacenter operations planning, gate attestation, and cell-level readiness determination within the Murakumo planner system." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Murakumo Datacenter Planner" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for facility-scoped datacenter operations planning, attestation gating, and capacity reservation within the Murakumo inference boundary." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "datacenterMurakumoPlannerToRepositoryAnchor",
+    "fromObject": "Facility",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "datacenterMurakumoPlannerToCanonicalParent",
+    "fromObject": "Facility",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/datacenter-murakumo-planner-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,33 +39,33 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "Facility": "facilityId",
-  "OperationCell": "cellId",
-  "AttestationGate": "gateId",
-  "CapacityReservation": "reservationId",
-  "AccessAttestation": "attestationId",
-  "MurakumoEffect": "effectId"
+  "Facility": "entityId",
+  "OperationCell": "entityId",
+  "AttestationGate": "entityId",
+  "AccessAttestation": "entityId",
+  "CapacityReservation": "entityId",
+  "MurakumoEffect": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
+  "approve-access-attestation": {
+    "objectType": "AccessAttestation",
+    "primaryKey": "entityId"
+  },
   "evaluate-cell-readiness": {
     "objectType": "OperationCell",
-    "primaryKey": "cellId"
+    "primaryKey": "entityId"
+  },
+  "expire-stale-attestations": {
+    "objectType": "AccessAttestation",
+    "primaryKey": "entityId"
   },
   "record-gate-attestation": {
-    "objectType": "AttestationGate",
-    "primaryKey": "gateId"
+    "objectType": "AccessAttestation",
+    "primaryKey": "entityId"
   },
   "reserve-facility-capacity": {
     "objectType": "CapacityReservation",
-    "primaryKey": "reservationId"
-  },
-  "approve-access-attestation": {
-    "objectType": "AccessAttestation",
-    "primaryKey": "attestationId"
-  },
-  "expire-stale-attestations": {
-    "objectType": "AttestationGate",
-    "primaryKey": "gateId"
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

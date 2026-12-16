@@ -11,22 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveAccessAttestation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accessPurpose: {
-      displayName: 'AccessPurpose';
+    attestedAt: {
+      displayName: 'AttestedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    attestedBy: {
+      displayName: 'AttestedBy';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    approvedAt: {
-      displayName: 'ApprovedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    attestationId: {
-      displayName: 'AttestationId';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -41,6 +41,12 @@ export namespace approveAccessAttestation {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -50,14 +56,8 @@ export namespace approveAccessAttestation {
     expiresAt: {
       displayName: 'ExpiresAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
-    };
-    facilityId: {
-      displayName: 'FacilityId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -65,17 +65,17 @@ export namespace approveAccessAttestation {
       nullable: false;
       type: 'string';
     };
-    personnelId: {
-      displayName: 'PersonnelId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    piiHandlingRequired: {
-      displayName: 'PiiHandlingRequired';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +92,30 @@ export namespace approveAccessAttestation {
   };
 
   /**
-   * Approves a pending physical access request, setting the approvedAt timestamp and computing expiry.
+   * Approve a pending access attestation, binding it to VALIDATE_AND_EXECUTE mode via the validation digest.
    */
   export interface Params {
-    readonly accessPurpose: ActionParam.PrimitiveType<'string'>;
+    readonly attestedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly approvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly attestedBy: ActionParam.PrimitiveType<'string'>;
 
-    readonly attestationId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly facilityId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly expiresAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly personnelId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly piiHandlingRequired: ActionParam.PrimitiveType<'boolean'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +125,7 @@ export namespace approveAccessAttestation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Approves a pending physical access request, setting the approvedAt timestamp and computing expiry.
+     * Approve a pending access attestation, binding it to VALIDATE_AND_EXECUTE mode via the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveAccessAttestation.Params,
@@ -140,30 +140,30 @@ export namespace approveAccessAttestation {
 }
 
 /**
- * Approves a pending physical access request, setting the approvedAt timestamp and computing expiry.
+ * Approve a pending access attestation, binding it to VALIDATE_AND_EXECUTE mode via the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} accessPurpose
- * @param {ActionParam.PrimitiveType<"timestamp">} [approvedAt]
- * @param {ActionParam.PrimitiveType<"string">} attestationId
+ * @param {ActionParam.PrimitiveType<"timestamp">} attestedAt
+ * @param {ActionParam.PrimitiveType<"string">} attestedBy
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
- * @param {ActionParam.PrimitiveType<"string">} [facilityId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} personnelId
- * @param {ActionParam.PrimitiveType<"boolean">} piiHandlingRequired
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface approveAccessAttestation extends ActionDefinition<approveAccessAttestation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveAccessAttestation';
-    description: 'Approves a pending physical access request, setting the approvedAt timestamp and computing expiry.';
+    description: 'Approve a pending access attestation, binding it to VALIDATE_AND_EXECUTE mode via the validation digest.';
     displayName: 'Approve Access Attestation';
     modifiedEntities: {
       AccessAttestation: {

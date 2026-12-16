@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateCellReadiness {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cellId: {
-      displayName: 'CellId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    cellType: {
-      displayName: 'CellType';
+    cellPlan: {
+      displayName: 'CellPlan';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -29,28 +29,22 @@ export namespace evaluateCellReadiness {
       nullable: false;
       type: 'timestamp';
     };
-    effectCount: {
-      displayName: 'EffectCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    facilityId: {
-      displayName: 'FacilityId';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     governanceStatus: {
@@ -59,23 +53,41 @@ export namespace evaluateCellReadiness {
       nullable: false;
       type: 'string';
     };
-    missingGateCount: {
-      displayName: 'MissingGateCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    operationType: {
+      displayName: 'OperationType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     plannedEnd: {
       displayName: 'PlannedEnd';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     plannedStart: {
       displayName: 'PlannedStart';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requiredGateCount: {
+      displayName: 'RequiredGateCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     status: {
       displayName: 'Status';
@@ -98,30 +110,34 @@ export namespace evaluateCellReadiness {
   };
 
   /**
-   * Re-evaluates all required attestation gates for an operation cell and updates its status to blocked or ready based on current gate attestations.
+   * Evaluate whether an operation cell has all 7 required attestation gates satisfied and transition its status to ready or blocked.
    */
   export interface Params {
-    readonly cellId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cellType: ActionParam.PrimitiveType<'string'>;
+    readonly cellPlan: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectCount?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly facilityId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly missingGateCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly plannedEnd: ActionParam.PrimitiveType<'timestamp'>;
+    readonly operationType: ActionParam.PrimitiveType<'string'>;
 
-    readonly plannedStart: ActionParam.PrimitiveType<'timestamp'>;
+    readonly plannedEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly plannedStart?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requiredGateCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -133,7 +149,7 @@ export namespace evaluateCellReadiness {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-evaluates all required attestation gates for an operation cell and updates its status to blocked or ready based on current gate attestations.
+     * Evaluate whether an operation cell has all 7 required attestation gates satisfied and transition its status to ready or blocked.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateCellReadiness.Params,
@@ -148,23 +164,25 @@ export namespace evaluateCellReadiness {
 }
 
 /**
- * Re-evaluates all required attestation gates for an operation cell and updates its status to blocked or ready based on current gate attestations.
+ * Evaluate whether an operation cell has all 7 required attestation gates satisfied and transition its status to ready or blocked.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} cellId
- * @param {ActionParam.PrimitiveType<"string">} cellType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cellPlan
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [effectCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [facilityId]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [missingGateCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} plannedEnd
- * @param {ActionParam.PrimitiveType<"timestamp">} plannedStart
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} operationType
+ * @param {ActionParam.PrimitiveType<"timestamp">} [plannedEnd]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [plannedStart]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} requiredGateCount
  * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,7 +190,7 @@ export namespace evaluateCellReadiness {
 export interface evaluateCellReadiness extends ActionDefinition<evaluateCellReadiness.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateCellReadiness';
-    description: 'Re-evaluates all required attestation gates for an operation cell and updates its status to blocked or ready based on current gate attestations.';
+    description: 'Evaluate whether an operation cell has all 7 required attestation gates satisfied and transition its status to ready or blocked.';
     displayName: 'Evaluate Cell Readiness';
     modifiedEntities: {
       OperationCell: {

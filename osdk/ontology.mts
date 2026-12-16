@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-datacenter under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objFacility = defineObject({
   apiName: "Facility",
-  displayName: "Datacenter Facility",
-  pluralDisplayName: "Datacenter Facilitys",
-  description: "A physical datacenter facility that scopes all operational planning, capacity management, and access control.",
-  primaryKeyPropertyApiName: "facilityId",
-  titlePropertyApiName: "facilityId",
+  displayName: "Facility",
+  pluralDisplayName: "Facilitys",
+  description: "A physical datacenter facility that hosts operation cells and capacity reservations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    facilityId: str(),
-    facilityName: str(),
-    regionCode: str(),
-    totalRackCapacity: int(),
-    totalPowerKw: dbl(),
+    entityId: str(),
+    facilityCode: str(),
+    rackCapacity: int(),
+    powerCapacityKw: dbl(),
     coolingCapacityKw: dbl(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastHealthCheck: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,23 +155,25 @@ export const objOperationCell = defineObject({
   apiName: "OperationCell",
   displayName: "Operation Cell",
   pluralDisplayName: "Operation Cells",
-  description: "A single planned operational action within a facility, evaluated by the Murakumo planner for readiness.",
-  primaryKeyPropertyApiName: "cellId",
-  titlePropertyApiName: "cellId",
+  description: "A single planned datacenter operation (maintenance, incident response, access review) requiring attestation before execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    cellId: str(),
-    cellType: str(),
+    entityId: str(),
+    cellPlan: str(),
+    operationType: str(),
+    requiredGateCount: int(),
+    status: str(),
     plannedStart: ts(),
     plannedEnd: ts(),
-    status: str(),
-    missingGateCount: int(),
-    effectCount: int(),
-    facilityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -135,48 +183,23 @@ export const objAttestationGate = defineObject({
   apiName: "AttestationGate",
   displayName: "Attestation Gate",
   pluralDisplayName: "Attestation Gates",
-  description: "A named security or compliance gate that must be attested before an operation cell can proceed.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
+  description: "A named attestation gate that must be satisfied before an operation cell can proceed to execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    gateId: str(),
+    entityId: str(),
     gateName: str(),
-    gateDescription: str(),
-    isMandatory: bool(),
+    baselineDescription: str(),
+    isActive: bool(),
     lastAttestedAt: ts(),
-    attestationExpiryDays: int(),
-    cellId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCapacityReservation = defineObject({
-  apiName: "CapacityReservation",
-  displayName: "Capacity Reservation",
-  pluralDisplayName: "Capacity Reservations",
-  description: "A reservation of rack, power, or cooling resources within a facility for a planned operation.",
-  primaryKeyPropertyApiName: "reservationId",
-  titlePropertyApiName: "reservationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    reservationId: str(),
-    rackCount: int(),
-    powerKw: dbl(),
-    coolingKw: dbl(),
-    reservationStart: ts(),
-    reservationEnd: ts(),
-    isConfirmed: bool(),
-    cellId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -186,22 +209,50 @@ export const objAccessAttestation = defineObject({
   apiName: "AccessAttestation",
   displayName: "Access Attestation",
   pluralDisplayName: "Access Attestations",
-  description: "A record of physical access authorization for personnel entering a facility, including PII handling requirements.",
-  primaryKeyPropertyApiName: "attestationId",
-  titlePropertyApiName: "attestationId",
+  description: "A recorded attestation event confirming that a specific gate has been satisfied for an operation cell.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    attestationId: str(),
-    personnelId: str(),
-    accessPurpose: str(),
-    piiHandlingRequired: bool(),
-    approvedAt: ts(),
+    entityId: str(),
+    attestedBy: str(),
+    attestedAt: ts(),
     expiresAt: ts(),
-    facilityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCapacityReservation = defineObject({
+  apiName: "CapacityReservation",
+  displayName: "Capacity Reservation",
+  pluralDisplayName: "Capacity Reservations",
+  description: "A reservation of rack, power, or cooling capacity within a facility for a planned operation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    rackCount: int(),
+    powerKw: dbl(),
+    coolingKw: dbl(),
+    reservedFrom: ts(),
+    reservedTo: ts(),
+    isConfirmed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -211,51 +262,53 @@ export const objMurakumoEffect = defineObject({
   apiName: "MurakumoEffect",
   displayName: "Murakumo Effect",
   pluralDisplayName: "Murakumo Effects",
-  description: "A declared effect that would be executed if an operation cell reaches ready state.",
-  primaryKeyPropertyApiName: "effectId",
-  titlePropertyApiName: "effectId",
+  description: "A declared effect produced when an operation cell is evaluated as ready, describing the collection of actions to be executed.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    effectId: str(),
-    effectType: str(),
+    entityId: str(),
+    effectCollection: str(),
     effectDescription: str(),
-    isReversible: bool(),
-    executionOrder: int(),
-    cellId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isExecuted: bool(),
+    executedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkFacilityContainsCell = defineLink({
-  apiName: "facilityContainsCell",
+export const linkFacilityHostsOperationCell = defineLink({
+  apiName: "facilityHostsOperationCell",
   one: {
     object: objFacility,
     metadata: {
-      apiName: "cells",
-      displayName: "cells",
-      pluralDisplayName: "cells",
+      apiName: "operationCells",
+      displayName: "operationCells",
+      pluralDisplayName: "operationCells",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOperationCell,
     metadata: {
-      apiName: "facility",
-      displayName: "facility",
-      pluralDisplayName: "facility",
+      apiName: "hostingFacility",
+      displayName: "hostingFacility",
+      pluralDisplayName: "hostingFacility",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "facilityId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCellRequiresGate = defineLink({
-  apiName: "cellRequiresGate",
+export const linkOperationCellRequiresGate = defineLink({
+  apiName: "operationCellRequiresGate",
   one: {
     object: objOperationCell,
     metadata: {
@@ -268,63 +321,63 @@ export const linkCellRequiresGate = defineLink({
   toMany: {
     object: objAttestationGate,
     metadata: {
-      apiName: "gatingCells",
-      displayName: "gatingCells",
-      pluralDisplayName: "gatingCells",
+      apiName: "requiredByCells",
+      displayName: "requiredByCells",
+      pluralDisplayName: "requiredByCells",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "cellId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCellReservesCapacity = defineLink({
-  apiName: "cellReservesCapacity",
+export const linkGateSatisfiedByAttestation = defineLink({
+  apiName: "gateSatisfiedByAttestation",
   one: {
-    object: objOperationCell,
+    object: objAttestationGate,
     metadata: {
-      apiName: "reservations",
-      displayName: "reservations",
-      pluralDisplayName: "reservations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCapacityReservation,
-    metadata: {
-      apiName: "reservedByCells",
-      displayName: "reservedByCells",
-      pluralDisplayName: "reservedByCells",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "cellId",
-});
-
-export const linkFacilityHostsAccessAttestation = defineLink({
-  apiName: "facilityHostsAccessAttestation",
-  one: {
-    object: objFacility,
-    metadata: {
-      apiName: "accessAttestations",
-      displayName: "accessAttestations",
-      pluralDisplayName: "accessAttestations",
+      apiName: "satisfyingAttestations",
+      displayName: "satisfyingAttestations",
+      pluralDisplayName: "satisfyingAttestations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAccessAttestation,
     metadata: {
-      apiName: "hostFacility",
-      displayName: "hostFacility",
-      pluralDisplayName: "hostFacility",
+      apiName: "satisfiedGate",
+      displayName: "satisfiedGate",
+      pluralDisplayName: "satisfiedGate",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "facilityId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCellProducesEffect = defineLink({
-  apiName: "cellProducesEffect",
+export const linkFacilityReservesCapacity = defineLink({
+  apiName: "facilityReservesCapacity",
+  one: {
+    object: objFacility,
+    metadata: {
+      apiName: "capacityReservations",
+      displayName: "capacityReservations",
+      pluralDisplayName: "capacityReservations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCapacityReservation,
+    metadata: {
+      apiName: "reservingFacility",
+      displayName: "reservingFacility",
+      pluralDisplayName: "reservingFacility",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkOperationCellProducesEffect = defineLink({
+  apiName: "operationCellProducesEffect",
   one: {
     object: objOperationCell,
     metadata: {
@@ -337,26 +390,110 @@ export const linkCellProducesEffect = defineLink({
   toMany: {
     object: objMurakumoEffect,
     metadata: {
-      apiName: "originatingCells",
-      displayName: "originatingCells",
-      pluralDisplayName: "originatingCells",
+      apiName: "originatingCell",
+      displayName: "originatingCell",
+      pluralDisplayName: "originatingCell",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "cellId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "datacenterMurakumoPlannerToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "datacenterMurakumoPlannerGovernedRecords",
+      displayName: "datacenterMurakumoPlannerGovernedRecords",
+      pluralDisplayName: "datacenterMurakumoPlannerGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFacility,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "datacenterMurakumoPlannerToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "datacenterMurakumoPlannerDomainItems",
+      displayName: "datacenterMurakumoPlannerDomainItems",
+      pluralDisplayName: "datacenterMurakumoPlannerDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFacility,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionApproveAccessAttestation = defineCreateObjectAction({
+  objectType: objAccessAttestation,
+  apiName: "approve-access-attestation",
+  displayName: "Approve Access Attestation",
+  description: "Approve a pending access attestation, binding it to VALIDATE_AND_EXECUTE mode via the validation digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    attestedBy: reqStr(),
+    attestedAt: reqTs(),
+    expiresAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionEvaluateCellReadiness = defineCreateObjectAction({
   objectType: objOperationCell,
   apiName: "evaluate-cell-readiness",
   displayName: "Evaluate Cell Readiness",
-  description: "Re-evaluates all required attestation gates for an operation cell and updates its status to blocked or ready based on current gate attestations.",
+  description: "Evaluate whether an operation cell has all 7 required attestation gates satisfied and transition its status to ready or blocked.",
   status: "active",
   parameterConfiguration: {
-    cellId: reqStr(),
-    cellType: reqStr(),
-    plannedStart: reqTs(),
-    plannedEnd: reqTs(),
+    entityId: reqStr(),
+    cellPlan: reqStr(),
+    operationType: reqStr(),
+    requiredGateCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionExpireStaleAttestations = defineCreateObjectAction({
+  objectType: objAccessAttestation,
+  apiName: "expire-stale-attestations",
+  displayName: "Expire Stale Attestations",
+  description: "Identify and expire attestations whose expiresAt timestamp has passed, marking them as no longer valid.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    attestedBy: reqStr(),
+    attestedAt: reqTs(),
+    expiresAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -366,16 +503,16 @@ export const actionEvaluateCellReadiness = defineCreateObjectAction({
 });
 
 export const actionRecordGateAttestation = defineCreateObjectAction({
-  objectType: objAttestationGate,
+  objectType: objAccessAttestation,
   apiName: "record-gate-attestation",
   displayName: "Record Gate Attestation",
-  description: "Records a successful attestation for a gate, updating the lastAttestedAt timestamp and resetting expiry.",
+  description: "Record a new attestation event linking a specific gate to a satisfied attestation with a validation digest.",
   status: "active",
   parameterConfiguration: {
-    gateId: reqStr(),
-    gateName: reqStr(),
-    gateDescription: reqStr(),
-    isMandatory: reqBool(),
+    entityId: reqStr(),
+    attestedBy: reqStr(),
+    attestedAt: reqTs(),
+    expiresAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -388,51 +525,13 @@ export const actionReserveFacilityCapacity = defineCreateObjectAction({
   objectType: objCapacityReservation,
   apiName: "reserve-facility-capacity",
   displayName: "Reserve Facility Capacity",
-  description: "Creates a new capacity reservation within a facility for a planned operation, validating against current available resources.",
+  description: "Create a new capacity reservation within a facility for rack, power, and cooling resources.",
   status: "active",
   parameterConfiguration: {
-    reservationId: reqStr(),
+    entityId: reqStr(),
     rackCount: reqInt(),
     powerKw: reqDbl(),
     coolingKw: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveAccessAttestation = defineCreateObjectAction({
-  objectType: objAccessAttestation,
-  apiName: "approve-access-attestation",
-  displayName: "Approve Access Attestation",
-  description: "Approves a pending physical access request, setting the approvedAt timestamp and computing expiry.",
-  status: "active",
-  parameterConfiguration: {
-    attestationId: reqStr(),
-    personnelId: reqStr(),
-    accessPurpose: reqStr(),
-    piiHandlingRequired: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionExpireStaleAttestations = defineCreateObjectAction({
-  objectType: objAttestationGate,
-  apiName: "expire-stale-attestations",
-  displayName: "Expire Stale Attestations",
-  description: "Identifies and marks gates whose attestation has exceeded the configured expiry window, blocking dependent cells.",
-  status: "active",
-  parameterConfiguration: {
-    gateId: reqStr(),
-    gateName: reqStr(),
-    gateDescription: reqStr(),
-    isMandatory: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

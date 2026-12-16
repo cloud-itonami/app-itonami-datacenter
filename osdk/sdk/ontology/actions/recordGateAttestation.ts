@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordGateAttestation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationExpiryDays: {
-      displayName: 'AttestationExpiryDays';
+    attestedAt: {
+      displayName: 'AttestedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'timestamp';
     };
-    cellId: {
-      displayName: 'CellId';
+    attestedBy: {
+      displayName: 'AttestedBy';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,29 +41,23 @@ export namespace recordGateAttestation {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    gateDescription: {
-      displayName: 'GateDescription';
+    expiresAt: {
+      displayName: 'ExpiresAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    gateId: {
-      displayName: 'GateId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    gateName: {
-      displayName: 'GateName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -65,17 +65,17 @@ export namespace recordGateAttestation {
       nullable: false;
       type: 'string';
     };
-    isMandatory: {
-      displayName: 'IsMandatory';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastAttestedAt: {
-      displayName: 'LastAttestedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +92,30 @@ export namespace recordGateAttestation {
   };
 
   /**
-   * Records a successful attestation for a gate, updating the lastAttestedAt timestamp and resetting expiry.
+   * Record a new attestation event linking a specific gate to a satisfied attestation with a validation digest.
    */
   export interface Params {
-    readonly attestationExpiryDays?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly attestedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly cellId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly attestedBy: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gateDescription: ActionParam.PrimitiveType<'string'>;
-
-    readonly gateId: ActionParam.PrimitiveType<'string'>;
-
-    readonly gateName: ActionParam.PrimitiveType<'string'>;
+    readonly expiresAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isMandatory: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastAttestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +125,7 @@ export namespace recordGateAttestation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a successful attestation for a gate, updating the lastAttestedAt timestamp and resetting expiry.
+     * Record a new attestation event linking a specific gate to a satisfied attestation with a validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordGateAttestation.Params,
@@ -140,33 +140,33 @@ export namespace recordGateAttestation {
 }
 
 /**
- * Records a successful attestation for a gate, updating the lastAttestedAt timestamp and resetting expiry.
+ * Record a new attestation event linking a specific gate to a satisfied attestation with a validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [attestationExpiryDays]
- * @param {ActionParam.PrimitiveType<"string">} [cellId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} attestedAt
+ * @param {ActionParam.PrimitiveType<"string">} attestedBy
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} gateDescription
- * @param {ActionParam.PrimitiveType<"string">} gateId
- * @param {ActionParam.PrimitiveType<"string">} gateName
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isMandatory
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastAttestedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordGateAttestation extends ActionDefinition<recordGateAttestation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordGateAttestation';
-    description: 'Records a successful attestation for a gate, updating the lastAttestedAt timestamp and resetting expiry.';
+    description: 'Record a new attestation event linking a specific gate to a satisfied attestation with a validation digest.';
     displayName: 'Record Gate Attestation';
     modifiedEntities: {
-      AttestationGate: {
+      AccessAttestation: {
         created: true;
         modified: false;
       };

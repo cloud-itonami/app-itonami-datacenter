@@ -17,30 +17,32 @@ import type {
 
 export namespace MurakumoEffect {
   export type PropertyKeys =
-    | 'cellId'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'effectCollection'
     | 'effectDescription'
-    | 'effectId'
-    | 'effectType'
     | 'egressPermitted'
+    | 'entityId'
+    | 'executedAt'
     | 'executionMode'
-    | 'executionOrder'
     | 'governanceStatus'
-    | 'isReversible'
+    | 'isExecuted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly originatingCells: $SingleLinkAccessor<OperationCell>;
+    readonly originatingCell: $SingleLinkAccessor<OperationCell>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,21 +52,15 @@ export namespace MurakumoEffect {
     /**
      *   property status: active
      *
+     *   display name: 'EffectCollection'
+     */
+    readonly effectCollection: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EffectDescription'
      */
     readonly effectDescription: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectId'
-     */
-    readonly effectId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectType'
-     */
-    readonly effectType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +70,21 @@ export namespace MurakumoEffect {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionOrder'
+     *   display name: 'ExecutedAt'
      */
-    readonly executionOrder: $PropType['integer'] | undefined;
+    readonly executedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +94,21 @@ export namespace MurakumoEffect {
     /**
      *   property status: active
      *
-     *   display name: 'IsReversible'
+     *   display name: 'IsExecuted'
      */
-    readonly isReversible: $PropType['boolean'] | undefined;
+    readonly isExecuted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface MurakumoEffect extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MurakumoEffect';
-  primaryKeyApiName: 'effectId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MurakumoEffect.ObjectSet;
     props: MurakumoEffect.Props;
     linksType: MurakumoEffect.Links;
     strictProps: MurakumoEffect.StrictProps;
-    requiredProps: 'effectId';
+    requiredProps: 'entityId';
     apiName: 'MurakumoEffect';
-    description: 'A declared effect that would be executed if an operation cell reaches ready state.';
+    description: 'A declared effect produced when an operation cell is evaluated as ready, describing the collection of actions to be executed.';
     displayName: 'Murakumo Effect';
     icon: {
       type: 'blueprint';
@@ -146,24 +160,24 @@ export interface MurakumoEffect extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      originatingCells: $ObjectMetadata.Link<OperationCell, false>;
+      originatingCell: $ObjectMetadata.Link<OperationCell, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'effectId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'CanonicalTargetId'
        */
-      cellId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +187,15 @@ export interface MurakumoEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EffectCollection'
+       */
+      effectCollection: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EffectDescription'
        */
       effectDescription: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectId'
-       */
-      effectId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectType'
-       */
-      effectType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +205,21 @@ export interface MurakumoEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionOrder'
+       *   display name: 'ExecutedAt'
        */
-      executionOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      executedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +229,21 @@ export interface MurakumoEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReversible'
+       *   display name: 'IsExecuted'
        */
-      isReversible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isExecuted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface MurakumoEffect extends $ObjectTypeDefinition {
     };
     rid: 'ri.MurakumoEffect';
     status: 'ACTIVE';
-    titleProperty: 'effectId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const MurakumoEffect = {
   type: 'object',
   apiName: 'MurakumoEffect',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'effectId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MurakumoEffect',

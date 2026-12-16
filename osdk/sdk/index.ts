@@ -15,7 +15,9 @@ export {
   AttestationGate,
   CapacityReservation,
   Facility,
+  RepositoryAnchor,
   MurakumoEffect,
+  SekaiShushuDomain,
   OperationCell,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
