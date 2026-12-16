@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OperationCell } from './OperationCell.js';
-import type { AccessAttestation } from './AccessAttestation.js';
+import type { CapacityReservation } from './CapacityReservation.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +20,36 @@ import type {
 
 export namespace Facility {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'coolingCapacityKw'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'facilityId'
-    | 'facilityName'
+    | 'facilityCode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'regionCode'
-    | 'totalPowerKw'
-    | 'totalRackCapacity'
+    | 'lastHealthCheck'
+    | 'ontologyVerificationState'
+    | 'powerCapacityKw'
+    | 'rackCapacity'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly accessAttestations: AccessAttestation.ObjectSet;
-    readonly cells: OperationCell.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly capacityReservations: CapacityReservation.ObjectSet;
+    readonly operationCells: OperationCell.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,21 +71,21 @@ export namespace Facility {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FacilityId'
+     *   display name: 'FacilityCode'
      */
-    readonly facilityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'FacilityName'
-     */
-    readonly facilityName: $PropType['string'] | undefined;
+    readonly facilityCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +95,33 @@ export namespace Facility {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastHealthCheck'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastHealthCheck: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegionCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly regionCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalPowerKw'
+     *   display name: 'PowerCapacityKw'
      */
-    readonly totalPowerKw: $PropType['double'] | undefined;
+    readonly powerCapacityKw: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalRackCapacity'
+     *   display name: 'RackCapacity'
      */
-    readonly totalRackCapacity: $PropType['integer'] | undefined;
+    readonly rackCapacity: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +155,17 @@ export interface Facility extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Facility';
-  primaryKeyApiName: 'facilityId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Facility.ObjectSet;
     props: Facility.Props;
     linksType: Facility.Links;
     strictProps: Facility.StrictProps;
-    requiredProps: 'facilityId';
+    requiredProps: 'entityId';
     apiName: 'Facility';
-    description: 'A physical datacenter facility that scopes all operational planning, capacity management, and access control.';
-    displayName: 'Datacenter Facility';
+    description: 'A physical datacenter facility that hosts operation cells and capacity reservations.';
+    displayName: 'Facility';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,19 +173,27 @@ export interface Facility extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      accessAttestations: $ObjectMetadata.Link<AccessAttestation, true>;
-      cells: $ObjectMetadata.Link<OperationCell, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      capacityReservations: $ObjectMetadata.Link<CapacityReservation, true>;
+      operationCells: $ObjectMetadata.Link<OperationCell, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'facilityId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,21 +215,21 @@ export interface Facility extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FacilityId'
+       *   display name: 'FacilityCode'
        */
-      facilityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FacilityName'
-       */
-      facilityName: $PropertyDef<'string', 'nullable', 'single'>;
+      facilityCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +239,33 @@ export interface Facility extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastHealthCheck'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegionCode'
+       *   display name: 'OntologyVerificationState'
        */
-      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalPowerKw'
+       *   display name: 'PowerCapacityKw'
        */
-      totalPowerKw: $PropertyDef<'double', 'nullable', 'single'>;
+      powerCapacityKw: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalRackCapacity'
+       *   display name: 'RackCapacity'
        */
-      totalRackCapacity: $PropertyDef<'integer', 'nullable', 'single'>;
+      rackCapacity: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +281,7 @@ export interface Facility extends $ObjectTypeDefinition {
     };
     rid: 'ri.Facility';
     status: 'ACTIVE';
-    titleProperty: 'facilityId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +291,7 @@ export const Facility = {
   type: 'object',
   apiName: 'Facility',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'facilityId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Facility',

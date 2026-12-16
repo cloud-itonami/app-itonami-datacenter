@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Facility } from './Facility.js';
+import type { AttestationGate } from './AttestationGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,43 +17,43 @@ import type {
 
 export namespace AccessAttestation {
   export type PropertyKeys =
-    | 'accessPurpose'
-    | 'approvedAt'
-    | 'attestationId'
+    | 'attestedAt'
+    | 'attestedBy'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'expiresAt'
-    | 'facilityId'
     | 'governanceStatus'
-    | 'personnelId'
-    | 'piiHandlingRequired'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostFacility: $SingleLinkAccessor<Facility>;
+    readonly satisfiedGate: $SingleLinkAccessor<AttestationGate>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccessPurpose'
+     *   display name: 'AttestedAt'
      */
-    readonly accessPurpose: $PropType['string'] | undefined;
+    readonly attestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ApprovedAt'
+     *   display name: 'AttestedBy'
      */
-    readonly approvedAt: $PropType['timestamp'] | undefined;
+    readonly attestedBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AttestationId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly attestationId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +69,12 @@ export namespace AccessAttestation {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,27 +87,21 @@ export namespace AccessAttestation {
     /**
      *   property status: active
      *
-     *   display name: 'FacilityId'
-     */
-    readonly facilityId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PersonnelId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly personnelId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PiiHandlingRequired'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly piiHandlingRequired: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +135,16 @@ export interface AccessAttestation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AccessAttestation';
-  primaryKeyApiName: 'attestationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AccessAttestation.ObjectSet;
     props: AccessAttestation.Props;
     linksType: AccessAttestation.Links;
     strictProps: AccessAttestation.StrictProps;
-    requiredProps: 'attestationId';
+    requiredProps: 'entityId';
     apiName: 'AccessAttestation';
-    description: 'A record of physical access authorization for personnel entering a facility, including PII handling requirements.';
+    description: 'A recorded attestation event confirming that a specific gate has been satisfied for an operation cell.';
     displayName: 'Access Attestation';
     icon: {
       type: 'blueprint';
@@ -153,36 +153,36 @@ export interface AccessAttestation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostFacility: $ObjectMetadata.Link<Facility, false>;
+      satisfiedGate: $ObjectMetadata.Link<AttestationGate, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'attestationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AccessPurpose'
+       *   display name: 'AttestedAt'
        */
-      accessPurpose: $PropertyDef<'string', 'nullable', 'single'>;
+      attestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ApprovedAt'
+       *   display name: 'AttestedBy'
        */
-      approvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      attestedBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AttestationId'
+       *   display name: 'CanonicalTargetId'
        */
-      attestationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,6 +198,12 @@ export interface AccessAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,27 +216,21 @@ export interface AccessAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FacilityId'
-       */
-      facilityId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PersonnelId'
+       *   display name: 'OntologyVerificationState'
        */
-      personnelId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PiiHandlingRequired'
+       *   display name: 'RepositoryAnchorId'
        */
-      piiHandlingRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +246,7 @@ export interface AccessAttestation extends $ObjectTypeDefinition {
     };
     rid: 'ri.AccessAttestation';
     status: 'ACTIVE';
-    titleProperty: 'attestationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +256,7 @@ export const AccessAttestation = {
   type: 'object',
   apiName: 'AccessAttestation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'attestationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AccessAttestation',

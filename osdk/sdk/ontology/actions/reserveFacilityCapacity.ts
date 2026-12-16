@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace reserveFacilityCapacity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cellId: {
-      displayName: 'CellId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,6 +35,12 @@ export namespace reserveFacilityCapacity {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,6 +59,12 @@ export namespace reserveFacilityCapacity {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     powerKw: {
       displayName: 'PowerKw';
       multiplicity: false;
@@ -65,20 +77,20 @@ export namespace reserveFacilityCapacity {
       nullable: false;
       type: 'integer';
     };
-    reservationEnd: {
-      displayName: 'ReservationEnd';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reservedFrom: {
+      displayName: 'ReservedFrom';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    reservationId: {
-      displayName: 'ReservationId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    reservationStart: {
-      displayName: 'ReservationStart';
+    reservedTo: {
+      displayName: 'ReservedTo';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -98,10 +110,10 @@ export namespace reserveFacilityCapacity {
   };
 
   /**
-   * Creates a new capacity reservation within a facility for a planned operation, validating against current available resources.
+   * Create a new capacity reservation within a facility for rack, power, and cooling resources.
    */
   export interface Params {
-    readonly cellId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly coolingKw: ActionParam.PrimitiveType<'double'>;
 
@@ -109,21 +121,25 @@ export namespace reserveFacilityCapacity {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly powerKw: ActionParam.PrimitiveType<'double'>;
 
     readonly rackCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly reservationEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reservationId: ActionParam.PrimitiveType<'string'>;
+    readonly reservedFrom?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly reservationStart?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly reservedTo?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +149,7 @@ export namespace reserveFacilityCapacity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new capacity reservation within a facility for a planned operation, validating against current available resources.
+     * Create a new capacity reservation within a facility for rack, power, and cooling resources.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reserveFacilityCapacity.Params,
@@ -148,31 +164,33 @@ export namespace reserveFacilityCapacity {
 }
 
 /**
- * Creates a new capacity reservation within a facility for a planned operation, validating against current available resources.
+ * Create a new capacity reservation within a facility for rack, power, and cooling resources.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [cellId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} coolingKw
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"double">} powerKw
  * @param {ActionParam.PrimitiveType<"integer">} rackCount
- * @param {ActionParam.PrimitiveType<"timestamp">} [reservationEnd]
- * @param {ActionParam.PrimitiveType<"string">} reservationId
- * @param {ActionParam.PrimitiveType<"timestamp">} [reservationStart]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [reservedFrom]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [reservedTo]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface reserveFacilityCapacity extends ActionDefinition<reserveFacilityCapacity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reserveFacilityCapacity';
-    description: 'Creates a new capacity reservation within a facility for a planned operation, validating against current available resources.';
+    description: 'Create a new capacity reservation within a facility for rack, power, and cooling resources.';
     displayName: 'Reserve Facility Capacity';
     modifiedEntities: {
       CapacityReservation: {

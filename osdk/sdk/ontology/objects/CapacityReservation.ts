@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OperationCell } from './OperationCell.js';
+import type { Facility } from './Facility.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,32 +17,34 @@ import type {
 
 export namespace CapacityReservation {
   export type PropertyKeys =
-    | 'cellId'
+    | 'canonicalTargetId'
     | 'coolingKw'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isConfirmed'
+    | 'ontologyVerificationState'
     | 'powerKw'
     | 'rackCount'
-    | 'reservationEnd'
-    | 'reservationId'
-    | 'reservationStart'
+    | 'repositoryAnchorId'
+    | 'reservedFrom'
+    | 'reservedTo'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reservedByCells: $SingleLinkAccessor<OperationCell>;
+    readonly reservingFacility: $SingleLinkAccessor<Facility>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,6 +66,12 @@ export namespace CapacityReservation {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,6 +90,12 @@ export namespace CapacityReservation {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PowerKw'
      */
     readonly powerKw: $PropType['double'] | undefined;
@@ -94,21 +108,21 @@ export namespace CapacityReservation {
     /**
      *   property status: active
      *
-     *   display name: 'ReservationEnd'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reservationEnd: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReservationId'
+     *   display name: 'ReservedFrom'
      */
-    readonly reservationId: $PropType['string'];
+    readonly reservedFrom: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReservationStart'
+     *   display name: 'ReservedTo'
      */
-    readonly reservationStart: $PropType['timestamp'] | undefined;
+    readonly reservedTo: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -142,16 +156,16 @@ export interface CapacityReservation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CapacityReservation';
-  primaryKeyApiName: 'reservationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CapacityReservation.ObjectSet;
     props: CapacityReservation.Props;
     linksType: CapacityReservation.Links;
     strictProps: CapacityReservation.StrictProps;
-    requiredProps: 'reservationId';
+    requiredProps: 'entityId';
     apiName: 'CapacityReservation';
-    description: 'A reservation of rack, power, or cooling resources within a facility for a planned operation.';
+    description: 'A reservation of rack, power, or cooling capacity within a facility for a planned operation.';
     displayName: 'Capacity Reservation';
     icon: {
       type: 'blueprint';
@@ -160,24 +174,24 @@ export interface CapacityReservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reservedByCells: $ObjectMetadata.Link<OperationCell, false>;
+      reservingFacility: $ObjectMetadata.Link<Facility, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'reservationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'CanonicalTargetId'
        */
-      cellId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +213,12 @@ export interface CapacityReservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -217,6 +237,12 @@ export interface CapacityReservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PowerKw'
        */
       powerKw: $PropertyDef<'double', 'nullable', 'single'>;
@@ -229,21 +255,21 @@ export interface CapacityReservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReservationEnd'
+       *   display name: 'RepositoryAnchorId'
        */
-      reservationEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReservationId'
+       *   display name: 'ReservedFrom'
        */
-      reservationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      reservedFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReservationStart'
+       *   display name: 'ReservedTo'
        */
-      reservationStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      reservedTo: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,7 +285,7 @@ export interface CapacityReservation extends $ObjectTypeDefinition {
     };
     rid: 'ri.CapacityReservation';
     status: 'ACTIVE';
-    titleProperty: 'reservationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -269,7 +295,7 @@ export const CapacityReservation = {
   type: 'object',
   apiName: 'CapacityReservation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'reservationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CapacityReservation',

@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Facility } from './Facility.js';
 import type { AttestationGate } from './AttestationGate.js';
-import type { CapacityReservation } from './CapacityReservation.js';
 import type { MurakumoEffect } from './MurakumoEffect.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -20,41 +19,42 @@ import type {
 
 export namespace OperationCell {
   export type PropertyKeys =
-    | 'cellId'
-    | 'cellType'
+    | 'canonicalTargetId'
+    | 'cellPlan'
     | 'createdAt'
-    | 'effectCount'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'facilityId'
     | 'governanceStatus'
-    | 'missingGateCount'
+    | 'ontologyVerificationState'
+    | 'operationType'
     | 'plannedEnd'
     | 'plannedStart'
+    | 'repositoryAnchorId'
+    | 'requiredGateCount'
     | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly declaredEffects: MurakumoEffect.ObjectSet;
-    readonly facility: $SingleLinkAccessor<Facility>;
+    readonly hostingFacility: $SingleLinkAccessor<Facility>;
     readonly requiredGates: AttestationGate.ObjectSet;
-    readonly reservations: CapacityReservation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CellType'
+     *   display name: 'CellPlan'
      */
-    readonly cellType: $PropType['string'] | undefined;
+    readonly cellPlan: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,15 +64,15 @@ export namespace OperationCell {
     /**
      *   property status: active
      *
-     *   display name: 'EffectCount'
-     */
-    readonly effectCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -82,21 +82,21 @@ export namespace OperationCell {
     /**
      *   property status: active
      *
-     *   display name: 'FacilityId'
-     */
-    readonly facilityId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MissingGateCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly missingGateCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OperationType'
+     */
+    readonly operationType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +109,18 @@ export namespace OperationCell {
      *   display name: 'PlannedStart'
      */
     readonly plannedStart: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredGateCount'
+     */
+    readonly requiredGateCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -148,16 +160,16 @@ export interface OperationCell extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OperationCell';
-  primaryKeyApiName: 'cellId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OperationCell.ObjectSet;
     props: OperationCell.Props;
     linksType: OperationCell.Links;
     strictProps: OperationCell.StrictProps;
-    requiredProps: 'cellId';
+    requiredProps: 'entityId';
     apiName: 'OperationCell';
-    description: 'A single planned operational action within a facility, evaluated by the Murakumo planner for readiness.';
+    description: 'A single planned datacenter operation (maintenance, incident response, access review) requiring attestation before execution.';
     displayName: 'Operation Cell';
     icon: {
       type: 'blueprint';
@@ -166,33 +178,32 @@ export interface OperationCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       declaredEffects: $ObjectMetadata.Link<MurakumoEffect, true>;
-      facility: $ObjectMetadata.Link<Facility, false>;
+      hostingFacility: $ObjectMetadata.Link<Facility, false>;
       requiredGates: $ObjectMetadata.Link<AttestationGate, true>;
-      reservations: $ObjectMetadata.Link<CapacityReservation, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'cellId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'CanonicalTargetId'
        */
-      cellId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CellType'
+       *   display name: 'CellPlan'
        */
-      cellType: $PropertyDef<'string', 'nullable', 'single'>;
+      cellPlan: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,15 +213,15 @@ export interface OperationCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectCount'
-       */
-      effectCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,21 +231,21 @@ export interface OperationCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FacilityId'
-       */
-      facilityId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MissingGateCount'
+       *   display name: 'OntologyVerificationState'
        */
-      missingGateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OperationType'
+       */
+      operationType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,6 +258,18 @@ export interface OperationCell extends $ObjectTypeDefinition {
        *   display name: 'PlannedStart'
        */
       plannedStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredGateCount'
+       */
+      requiredGateCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -268,7 +291,7 @@ export interface OperationCell extends $ObjectTypeDefinition {
     };
     rid: 'ri.OperationCell';
     status: 'ACTIVE';
-    titleProperty: 'cellId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -278,7 +301,7 @@ export const OperationCell = {
   type: 'object',
   apiName: 'OperationCell',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'cellId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OperationCell',
